@@ -18,13 +18,13 @@ The mobile base and arm each have a physical prototype and a Gazebo model. The t
 
 | Physical Prototype | Gazebo Simulation |
 | :---: | :---: |
-| <img src="images/arm-prototype.jpg" alt="Physical robotic arm and gripper" width="400"> | <img src="images/arm-simulation.png" alt="Robotic arm in Gazebo" width="400"> |
+| <img src="images/arm-prototype.png" alt="Physical robotic arm and gripper" width="400"> | <img src="images/arm-simulation.png" alt="Robotic arm in Gazebo" width="400"> |
 
 ## Mapping and Navigation
 
 | SLAM Mapping | Nav2 Navigation in RViz2 |
 | :---: | :---: |
-| <img src="images/slam-map.webp" alt="Occupancy grid of the test environment" width="400"> | <img src="images/nav2-rviz.webp" alt="Nav2 costmap and localization particles in RViz2" width="400"> |
+| <img src="images/slam-map.png" alt="Occupancy grid of the test environment" width="400"> | <img src="images/nav2_rviz.png" alt="Nav2 costmap and localization particles in RViz2" width="400"> |
 
 The map shows the walls and two obstacles detected during mapping. In RViz2, the green arrows show possible robot positions and headings. The colored bands around walls and obstacles mark areas where Nav2 assigns a higher cost to travel.
 
