@@ -18,7 +18,7 @@ The mobile base and arm each have a physical prototype and a Gazebo model. The t
 
 | Physical Prototype | Gazebo Simulation |
 | :---: | :---: |
-| <img src="images/arm-prototype.png" alt="Physical robotic arm and gripper" width="400"> | <img src="images/arm-simulation.png" alt="Robotic arm in Gazebo" width="400"> |
+| <img src="images/arm-prototype.jpeg" alt="Physical robotic arm and gripper" width="400"> | <img src="images/arm-simulation.png" alt="Robotic arm in Gazebo" width="400"> |
 
 ## Mapping and Navigation
 
