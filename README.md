@@ -1,121 +1,126 @@
-# LiDAR-Based Autonomous Mobile Robot with Robotic Arm Integration
+# LiDAR Mobile Robot and 6-DOF Robotic Arm
 
-## Project Overview
+The mobile base builds 2D maps of indoor spaces as an operator drives it from a laptop. A Raspberry Pi 5 processes scans from an LD06 LiDAR. An STM32F411 controls the drive motors and reads the wheel encoders.
 
-This project focuses on developing a LiDAR-based autonomous mobile robot capable of indoor mapping, localization, navigation and object manipulation.
+The project also includes a six-axis robotic arm. The goal is to drive the base to a selected location and use the arm to pick up and place objects.
 
-The system integrates a Raspberry Pi 5, STM32 microcontroller and LD06 LiDAR using ROS 2 Jazzy. A differential-drive mechanism provides robot mobility, while SLAM Toolbox enables 2D environmental mapping.
+## Physical Prototypes and Gazebo Simulations
 
-The long-term objective is to integrate a 6-DOF robotic arm with the mobile platform to perform autonomous pick-and-place operations.
+The mobile base and arm each have a physical prototype and a Gazebo model. The two systems are being developed separately before integration.
 
-## Physical Prototype and Simulation
+### Mobile Robot
 
 | Physical Prototype | Gazebo Simulation |
-|:---:|:---:|
-| <img src="images/prototype.jpeg" width="400"> | <img src="images/simulation.png" width="400"> |
+| :---: | :---: |
+| <img src="images/prototype.jpg" alt="LiDAR mobile robot prototype" width="400"> | <img src="images/simulation.png" alt="Mobile robot in Gazebo" width="400"> |
 
-## Key Features
+### 6-DOF Robotic Arm
 
-- Differential-drive mobile robot
-- LiDAR-based 2D environmental mapping
-- Simultaneous Localization and Mapping (SLAM)
-- Real-time sensor visualization using RViz2
-- Wireless keyboard teleoperation
-- Closed-loop motor speed control
-- Encoder-based wheel odometry
-- USB serial communication between Raspberry Pi and STM32
-- Gazebo simulation and URDF modeling
-- Autonomous navigation using Nav2 in simulation
+| Physical Prototype | Gazebo Simulation |
+| :---: | :---: |
+| <img src="images/arm-prototype.jpg" alt="Physical robotic arm and gripper" width="400"> | <img src="images/arm-simulation.png" alt="Robotic arm in Gazebo" width="400"> |
+
+## Mapping and Navigation
+
+| SLAM Mapping | Nav2 Navigation in RViz2 |
+| :---: | :---: |
+| <img src="images/slam-map.webp" alt="Occupancy grid of the test environment" width="400"> | <img src="images/nav2-rviz.webp" alt="Nav2 costmap and localization particles in RViz2" width="400"> |
+
+The map shows the walls and two obstacles detected during mapping. In RViz2, the green arrows show possible robot positions and headings. The colored bands around walls and obstacles mark areas where Nav2 assigns a higher cost to travel.
+
+## Current Development Status
+
+| Platform | Results |
+| --- | --- |
+| Physical Robot | Tested keyboard control, wheel-speed control and encoder feedback. Generated 2D maps with SLAM Toolbox and viewed them in RViz2. Live map updates during teleoperation are still being tested. |
+| Gazebo Prototype | Modeled the two-level chassis, wheels and LiDAR in URDF/Xacro. Mapped the simulated environment using the prototype model. |
+| Separate Gazebo Test Robot | Demonstrated autonomous navigation with Nav2 on a generic differential-drive model. |
+| 6-DOF Robotic Arm | Built a physical prototype and modeled the arm in Gazebo. Integration with the mobile base is planned. |
 
 ## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Laptop] -->|ROS 2| B[Raspberry Pi 5]
-    C[LD06 LiDAR] -->|UART| B
-    B -->|USB Serial| D[STM32F411]
-    D -->|PWM| E[TB6612FNG Motor Driver]
-    E --> F[DC Motors]
-    F --> G[Wheel Encoders]
-    G -->|Feedback| D
-    D -->|Encoder Data| B
-    B --> H[SLAM Toolbox]
-    H --> I[2D Occupancy Grid Map]
-    I --> J[RViz2]
+    K["Laptop Keyboard"] -->|/cmd_vel| P["Raspberry Pi 5"]
+    P -->|USB Serial Commands| M["STM32F411"]
+    M -->|PWM and Direction| D["TB6612FNG Motor Driver"]
+    D --> W["Left and Right Motors"]
+    W -->|Encoder Pulses| M
+    M -->|Wheel Feedback| P
+    P -->|Encoder Counts| O["Wheel Odometry"]
+    L["LD06 LiDAR"] -->|UART| R["LiDAR Driver on Raspberry Pi"]
+    R -->|/scan| S["SLAM Toolbox"]
+    O -->|/tf| S
+    S -->|/map| V["RViz2 on Laptop"]
 ```
 
-## Hardware Components
+## Working Principle
 
-| Component | Description |
-|---|---|
-| Raspberry Pi 5 | High-level processing and ROS 2 communication |
-| STM32F411CEU6 | Low-level motor control and encoder processing |
-| LD06 LiDAR | 360° environmental scanning |
-| TB6612FNG | Dual-channel DC motor driver |
-| DC Gear Motors | Differential-drive locomotion |
-| Wheel Encoders | Speed measurement and odometry |
-| Acrylic Chassis | Two-layer mechanical structure |
-| Buck Converter | Voltage regulation |
+### 1. Motion Control
+
+The robot moves straight when both wheels turn at the same speed in the same direction. It turns by changing the speed of one wheel relative to the other.
+
+The STM32 microcontroller uses encoder feedback to adjust the PWM signal for each motor and maintain the required wheel speed.
+
+### 2. LiDAR-Based Mapping
+
+Wheel odometry estimates how far the robot has moved and turned. The robot publishes this estimate on `/odom` and broadcasts the corresponding transform on `/tf`.
+
+SLAM Toolbox uses that estimate to align successive laser scans and generate a 2D occupancy grid map.
+
+When the robot revisits a familiar area, matching the scans can correct accumulated position errors.
+
+### 3. Autonomous Navigation
+
+Nav2 is used for robot localization, path planning and obstacle avoidance within a previously generated map.
+
+Autonomous navigation has been demonstrated using a separate simulated robot model. Further development focuses on implementing and validating navigation on the physical prototype.
+
+### 4. Robotic Arm Integration
+
+The 6-DOF robotic arm is designed to perform object manipulation tasks.
+
+The robotic arm has been developed as a physical prototype and modeled in Gazebo. Future integration with the mobile base will enable coordinated navigation and object manipulation.
+
+## Hardware Specifications
+
+| Component | Details |
+| --- | --- |
+| Onboard Computer | Raspberry Pi 5 |
+| Microcontroller | STM32F411CEU6 |
+| Motor Driver | TB6612FNG |
+| Drive System | Differential Drive |
+| Motors | Two DC Gear Motors with Encoders |
+| Wheel Diameter | 40 mm |
+| Wheel Separation | 220 mm |
+| Range Sensor | LD06 360° 2D LiDAR |
+| LiDAR Height | 140 mm in the simulation model |
+| Robotic Arm | 6 Degrees of Freedom |
 
 ## Software and Development Tools
 
 | Technology | Purpose |
-|---|---|
-| Ubuntu 24.04 | Operating system |
-| ROS 2 Jazzy | Robot communication and integration |
-| Gazebo Harmonic | Robot simulation |
-| RViz2 | Sensor and map visualization |
-| SLAM Toolbox | Simultaneous localization and mapping |
-| Nav2 | Autonomous navigation |
-| URDF / Xacro | Robot modeling |
-| STM32CubeIDE | Embedded firmware development |
-| Python | ROS 2 nodes and serial communication |
-| Embedded C | Microcontroller programming |
-| SolidWorks | Mechanical design |
-
-## Mechanical Specifications
-
-| Parameter | Value |
-|---|---|
-| Drive Configuration | Differential Drive |
-| Wheel Diameter | 40 mm |
-| Wheel Separation | 220 mm |
-| LiDAR Height | 140 mm (simulation model) |
-| Number of Driving Wheels | 2 |
-| Chassis Structure | Two-layer design |
-
-## Working Principle
-
-### 1. Motor Control and Odometry
-
-The STM32 microcontroller controls the DC motors using PWM signals through the TB6612FNG motor driver.
-
-Wheel encoders provide feedback to maintain the required motor speed using closed-loop control. Encoder measurements are also used to estimate the robot's position and orientation through differential-drive odometry.
-
-### 2. LiDAR-Based Mapping
-
-The LD06 LiDAR continuously scans the surrounding environment and measures distances to nearby objects.
-
-SLAM Toolbox combines LiDAR measurements with wheel odometry to estimate the robot's position while simultaneously generating a 2D occupancy grid map.
-
-### 3. Simulation and Autonomous Navigation
-
-The robot prototype is modeled using URDF and Xacro and simulated in Gazebo.
-
-Autonomous navigation has been demonstrated using Nav2 with a separate simulated robot model. The next stage involves adapting and validating navigation on the physical prototype.
-
-### 4. Robotic Arm Integration
-
-A 6-DOF robotic arm is being developed to extend the capabilities of the mobile platform.
-
-The planned integration will enable the robot to navigate to a target location and perform object manipulation tasks.
+| --- | --- |
+| Ubuntu 24.04 | Operating System |
+| ROS 2 Jazzy | Robot Communication and Integration |
+| Gazebo Harmonic | Robot Simulation |
+| RViz2 | Sensor and Map Visualization |
+| SLAM Toolbox | Simultaneous Localization and Mapping |
+| Nav2 | Autonomous Navigation |
+| URDF / Xacro | Robot Modeling |
+| STM32CubeIDE | Embedded Firmware Development |
+| Python | ROS 2 Nodes and Serial Communication |
+| Embedded C | Microcontroller Programming |
+| SolidWorks | Mechanical Design |
 
 ## Experimental Results
+
+### Motor Speed Control Test
 
 A closed-loop motor speed control test was conducted with a target speed of 70 RPM.
 
 | Motor | Target Speed | Measured Speed |
-|---|---|---|
+| --- | --- | --- |
 | Left Motor | 70 RPM | 69.03 RPM |
 | Right Motor | 70 RPM | 68.81 RPM |
 
@@ -131,25 +136,28 @@ Both motors achieved speeds close to the desired setpoint during bench testing.
 - [x] Remote keyboard teleoperation
 - [x] LiDAR integration
 - [x] Wheel odometry implementation
-- [x] Gazebo robot simulation
+- [x] Gazebo mobile robot simulation
 - [x] SLAM-based 2D mapping
 - [x] Nav2 demonstration using a generic simulation model
+- [x] Robotic arm mechanical design
+- [x] Robotic arm physical prototype
+- [x] Robotic arm Gazebo simulation
 - [ ] Consistent real-time mapping during physical movement
 - [ ] Autonomous navigation on the physical robot
-- [ ] Robotic arm integration
+- [ ] Robotic arm integration with the mobile base
 - [ ] Autonomous pick-and-place operations
 
 ## Future Developments
 
-- Improve localization and mapping accuracy
-- Implement autonomous obstacle avoidance on the physical robot
-- Optimize motion control and path planning
-- Integrate the 6-DOF robotic arm
-- Develop coordinated mobile manipulation capabilities
-- Implement vision-based object detection and identification
+- Improve localization and mapping accuracy.
+- Implement autonomous obstacle avoidance on the physical robot.
+- Optimize motion control and path planning.
+- Integrate the 6-DOF robotic arm with the mobile platform.
+- Develop coordinated mobile manipulation capabilities.
+- Implement vision-based object detection and identification.
 
 ## Project Status
 
 🚧 **Under Development**
 
-This project is currently progressing towards autonomous navigation and robotic arm integration on the physical platform.
+The project is currently progressing towards autonomous navigation on the physical robot and robotic arm integration.
