@@ -12,7 +12,7 @@ The long-term objective is to integrate a 6-DOF robotic arm with the mobile plat
 
 | Physical Prototype | Gazebo Simulation |
 |:---:|:---:|
-| <img src="images/prototype.jpg" width="400"> | <img src="images/simulation.png" width="400"> |
+| <img src="images/prototype.jpeg" width="400"> | <img src="images/simulation.png" width="400"> |
 
 ## Key Features
 
