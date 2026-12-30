@@ -12,7 +12,7 @@ The mobile base and arm each have a physical prototype and a Gazebo model. The t
 
 | Physical Prototype | Gazebo Simulation |
 | :---: | :---: |
-| <img src="images/prototype.jpg" alt="LiDAR mobile robot prototype" width="400"> | <img src="images/simulation.png" alt="Mobile robot in Gazebo" width="400"> |
+| <img src="images/prototype.jpeg" alt="LiDAR mobile robot prototype" width="400"> | <img src="images/simulation.png" alt="Mobile robot in Gazebo" width="400"> |
 
 ### 6-DOF Robotic Arm
 
